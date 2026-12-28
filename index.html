@@ -252,8 +252,10 @@
         <div class="seg" id="bgModeSeg">
           <button data-mode="edge" class="on">من الحواف</button>
           <button data-mode="all">كل الأبيض</button>
+          <button data-mode="ai">ذكاء اصطناعي 🤖</button>
           <button data-mode="none">بدون إزالة</button>
         </div>
+        <div id="aiStatus" style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.8"></div>
       </div>
       <div class="ctl"><label>حساسية إزالة الأبيض</label>
         <div class="range"><input type="range" id="sensitivity" min="40" max="180" value="100"><span id="sensitivityVal">100%</span></div>
@@ -319,7 +321,7 @@
     ونزّل أكبر PNG شفافة تلاقيها.
   </p>
 
-  <footer>كل الشغل بيتم في متصفحك ومفيش صورة بتترفع على أي سيرفر.</footer>
+  <footer>كل الشغل بيتم في متصفحك ومفيش صورة بتترفع على أي سيرفر.<br>وضع الذكاء الاصطناعي بيستخدم مكتبات مفتوحة المصدر: Transformers.js ونموذج MODNet (Apache-2.0)، وبيتحمّل مرة واحدة بس عند أول استخدام.</footer>
   <div class="credit">
     <div class="by"><span class="by-label">برمجة وتصميم</span><span class="by-name">م/ جلال مسعد</span></div>
     <div class="credit-copy">© 2026 م/ جلال مسعد — جميع الحقوق محفوظة</div>

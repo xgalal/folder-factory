@@ -39,6 +39,67 @@ function resizeCanvas(src, size) {
   return out;
 }
 
+
+/* ---------- AI background removal (Transformers.js + MODNet, Apache-2.0) ----------
+   Lazy-loaded from CDN only when the user picks the AI mode; the model
+   downloads once (~13MB quantized) and is cached by the browser. */
+let aiPipelinePromise = null;
+function loadAiPipeline() {
+  if (!aiPipelinePromise) {
+    aiPipelinePromise = (async () => {
+      const status = $('aiStatus');
+      status.textContent = '⏳ بنحمّل مكتبة الذكاء الاصطناعي…';
+      const mod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.6.0/+esm');
+      const segmenter = await mod.pipeline('background-removal', 'Xenova/modnet', {
+        dtype: 'q8',
+        progress_callback: p => {
+          if (p && p.status === 'progress' && p.file && p.file.endsWith('.onnx')) {
+            status.textContent = '⏳ بنحمّل نموذج إزالة الخلفية… ' + Math.round(p.progress || 0) + '% (مرة واحدة بس)';
+          }
+        },
+      });
+      status.textContent = '✅ نموذج الذكاء الاصطناعي جاهز';
+      return segmenter;
+    })().catch(err => { aiPipelinePromise = null; throw err; });
+  }
+  return aiPipelinePromise;
+}
+
+async function runAiRemoval(item) {
+  if (item.aiRunning || item.aiBitmap) return;
+  item.aiRunning = true;
+  const status = $('aiStatus');
+  try {
+    const segmenter = await loadAiPipeline();
+    status.textContent = '🤖 الذكاء الاصطناعي بيشيل الخلفية…';
+    const src = makeCanvas(item.bitmap.width, item.bitmap.height);
+    src.getContext('2d').drawImage(item.bitmap, 0, 0);
+    const output = await segmenter(src);
+    const raw = Array.isArray(output) ? output[0] : output;
+    const out = makeCanvas(raw.width, raw.height);
+    const octx = out.getContext('2d');
+    if (raw.channels === 4) {
+      octx.putImageData(new ImageData(new Uint8ClampedArray(raw.data), raw.width, raw.height), 0, 0);
+    } else {
+      // mask only: apply as alpha over the original
+      octx.drawImage(src, 0, 0, raw.width, raw.height);
+      const img = octx.getImageData(0, 0, raw.width, raw.height);
+      for (let p = 0; p < raw.width * raw.height; p++) {
+        img.data[p * 4 + 3] = raw.data[p * raw.channels];
+      }
+      octx.putImageData(img, 0, 0);
+    }
+    item.aiBitmap = await createImageBitmap(out);
+    status.textContent = '✅ اتشالت الخلفية بالذكاء الاصطناعي';
+    processItem(item);
+  } catch (err) {
+    status.textContent = '⚠️ معرفناش نشغّل الذكاء الاصطناعي على الجهاز ده، جرّب وضع «كل الأبيض»';
+    toast('الذكاء الاصطناعي ما اشتغلش، جرّب وضع كل الأبيض');
+  } finally {
+    item.aiRunning = false;
+  }
+}
+
 function shapePath(ctx, side, inset) {
   const c = side / 2, r = side / 2 - inset;
   ctx.beginPath();
@@ -63,7 +124,11 @@ function processItem(item) {
   const padPct = Number($('padding').value) / 100;
   const strength = Number($('sensitivity').value) / 100;
   const zoom = Number($('zoom').value) / 100;
-  const bmp = item.bitmap;
+  let bmp = item.bitmap;
+  if (opts.bgMode === 'ai') {
+    if (item.aiBitmap) bmp = item.aiBitmap;
+    else runAiRemoval(item);
+  }
   const scale = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
   const w = Math.max(1, Math.round(bmp.width * scale));
   const h = Math.max(1, Math.round(bmp.height * scale));
@@ -72,7 +137,7 @@ function processItem(item) {
   ctx.drawImage(bmp, 0, 0, w, h);
 
   let removed = 0;
-  if (opts.bgMode !== 'none') {
+  if (opts.bgMode === 'edge' || opts.bgMode === 'all') {
     const img = ctx.getImageData(0, 0, w, h);
     removed = opts.bgMode === 'all'
       ? FF.removeAllWhite(img.data, w, h, strength).removed
@@ -215,7 +280,8 @@ function renderItem(item) {
   const meta = [];
   meta.push('الصورة الأصلية ' + item.bitmap.width + '×' + item.bitmap.height);
   if (item.bitmap.width < 256 || item.bitmap.height < 256) meta.push('⚠️ صغيرة شوية، المقاسات الكبيرة ممكن تبقى مش حادة');
-  if (opts.bgMode !== 'none' && item.removedWhite > 0) meta.push(opts.bgMode === 'all' ? 'اتشال كل الأبيض بما فيه الفراغات الداخلية ✅' : 'اتشالت الحدود البيضا ✅');
+  if ((opts.bgMode === 'edge' || opts.bgMode === 'all') && item.removedWhite > 0) meta.push(opts.bgMode === 'all' ? 'اتشال كل الأبيض بما فيه الفراغات الداخلية ✅' : 'اتشالت الحدود البيضا ✅');
+  if (opts.bgMode === 'ai') meta.push(item.aiBitmap ? 'الخلفية اتشالت بالذكاء الاصطناعي 🤖' : 'الذكاء الاصطناعي شغال… ⏳');
   el.querySelector('.meta').textContent = meta.join(' · ');
 }
 
