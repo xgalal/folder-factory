@@ -386,6 +386,7 @@ function segWire(id, key) {
     if (!btn) return;
     $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
     opts[key] = btn.dataset.shape || btn.dataset.mode || btn.dataset.fill;
+    if (opts.bgMode === 'ai') $('aiStatus').textContent = '⏳ بنجهّز الذكاء الاصطناعي…';
     reprocessAll();
   });
 }
