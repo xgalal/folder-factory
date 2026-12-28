@@ -89,8 +89,24 @@ async function runAiRemoval(item) {
       }
       octx.putImageData(img, 0, 0);
     }
-    item.aiBitmap = await createImageBitmap(out);
-    status.textContent = '✅ اتشالت الخلفية بالذكاء الاصطناعي';
+    // Guard: MODNet is trained on people/photos and can erase most of a logo.
+    // If it kept less than 15% of the original opaque pixels, reject the result.
+    const octx2 = out.getContext('2d', { willReadFrequently: true });
+    const aiData = octx2.getImageData(0, 0, out.width, out.height).data;
+    let aiOpaque = 0;
+    for (let p = 3; p < aiData.length; p += 4) if (aiData[p] > 128) aiOpaque++;
+    const sctx2 = src.getContext('2d', { willReadFrequently: true });
+    const srcData = sctx2.getImageData(0, 0, src.width, src.height).data;
+    let srcOpaque = 0;
+    for (let p = 3; p < srcData.length; p += 4) if (srcData[p] > 128) srcOpaque++;
+    if (srcOpaque > 0 && aiOpaque < srcOpaque * 0.15) {
+      item.aiRejected = true;
+      status.textContent = '⚠️ الذكاء الاصطناعي مسح معظم الصورة (هو مخصص للصور والأشخاص مش اللوجوهات)، رجعناك لوضع «من الحواف» — جرّب «كل الأبيض» للوجوهات';
+      toast('الذكاء الاصطناعي مش مناسب للوجو ده، جرّب كل الأبيض');
+    } else {
+      item.aiBitmap = await createImageBitmap(out);
+      status.textContent = '✅ اتشالت الخلفية بالذكاء الاصطناعي';
+    }
     processItem(item);
   } catch (err) {
     status.textContent = '⚠️ معرفناش نشغّل الذكاء الاصطناعي على الجهاز ده، جرّب وضع «كل الأبيض»';
@@ -125,7 +141,8 @@ function processItem(item) {
   const strength = Number($('sensitivity').value) / 100;
   const zoom = Number($('zoom').value) / 100;
   let bmp = item.bitmap;
-  if (opts.bgMode === 'ai') {
+  const effectiveMode = (opts.bgMode === 'ai' && item.aiRejected) ? 'edge' : opts.bgMode;
+  if (opts.bgMode === 'ai' && !item.aiRejected) {
     if (item.aiBitmap) bmp = item.aiBitmap;
     else runAiRemoval(item);
   }
@@ -137,9 +154,9 @@ function processItem(item) {
   ctx.drawImage(bmp, 0, 0, w, h);
 
   let removed = 0;
-  if (opts.bgMode === 'edge' || opts.bgMode === 'all') {
+  if (effectiveMode === 'edge' || effectiveMode === 'all') {
     const img = ctx.getImageData(0, 0, w, h);
-    removed = opts.bgMode === 'all'
+    removed = effectiveMode === 'all'
       ? FF.removeAllWhite(img.data, w, h, strength).removed
       : FF.removeWhiteBorder(img.data, w, h, strength).removed;
     ctx.putImageData(img, 0, 0);
@@ -208,8 +225,10 @@ function processItem(item) {
 
   item.canvas = square;
   item.removedWhite = removed;
-  if (item.url) URL.revokeObjectURL(item.url);
+  const seq = (item.seq = (item.seq || 0) + 1);
   square.toBlob(b => {
+    if (seq !== item.seq) return;   // a newer edit already replaced this preview
+    if (item.url) URL.revokeObjectURL(item.url);
     item.url = URL.createObjectURL(b);
     renderItem(item);
   }, 'image/png');
@@ -386,7 +405,10 @@ function segWire(id, key) {
     if (!btn) return;
     $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
     opts[key] = btn.dataset.shape || btn.dataset.mode || btn.dataset.fill;
-    if (opts.bgMode === 'ai') $('aiStatus').textContent = '⏳ بنجهّز الذكاء الاصطناعي…';
+    if (opts.bgMode === 'ai') {
+      items.forEach(it => { it.aiRejected = false; });
+      $('aiStatus').textContent = '⏳ بنجهّز الذكاء الاصطناعي… (مخصص للصور والأشخاص، للوجوهات استخدم «كل الأبيض»)';
+    }
     reprocessAll();
   });
 }
