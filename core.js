@@ -1,9 +1,8 @@
-/* مصنع المجلدات — core: CRC32, RAR5 store writer, ICO builder, white-border removal.
-   Pure functions, no DOM, so they can be tested in Node as well as the browser. */
+
 (function (root) {
   'use strict';
 
-  /* ---------- CRC32 (IEEE) ---------- */
+  
   const CRC_TABLE = (() => {
     const t = new Uint32Array(256);
     for (let n = 0; n < 256; n++) {
@@ -19,7 +18,7 @@
     return (c ^ 0xffffffff) >>> 0;
   }
 
-  /* ---------- byte helpers ---------- */
+  
   function vint(v) {
     const out = [];
     let x = v;
@@ -43,8 +42,7 @@
     return Uint8Array.from([v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]);
   }
 
-  /* ---------- RAR5 writer (store method, Windows host + DOS attributes) ----------
-     entries: [{name, data:Uint8Array|null, attr, isDir}]  name uses '/' separators. */
+  
   function rarHeader(body, data) {
     const sized = concat([vint(body.length), body]);
     return concat([u32le(crc32(sized)), sized, data || new Uint8Array(0)]);
@@ -75,7 +73,7 @@
     return concat(parts);
   }
 
-  /* ---------- desktop.ini ---------- */
+  
   function desktopIni() {
     return new TextEncoder().encode(
       '[.ShellClassInfo]\r\n' +
@@ -88,9 +86,7 @@
     );
   }
 
-  /* ---------- ICO builder ----------
-     images: [{size, rgba:Uint8ClampedArray (size*size*4), png:Uint8Array|null}]
-     Sizes < 256 are stored as BMP/DIB like Pillow/Windows tools do; 256 as PNG. */
+  
   function dibEntry(size, rgba) {
     const maskRow = Math.ceil(size / 32) * 4;          // 1bpp AND mask, DWORD-aligned rows
     const pixelBytes = size * size * 4;
@@ -144,10 +140,7 @@
     return concat([header, ...entries.map(e => e.data)]);
   }
 
-  /* ---------- white border / background removal ----------
-     Flood-fills inward from the edges through near-white, low-saturation pixels
-     (white background and its soft shadow), leaving white inside the icon intact.
-     Mutates rgba alpha. Returns {removed} pixel count. */
+  
   function removeWhiteBorder(rgba, w, h, strength) {
     const s = strength == null ? 1 : strength;
     const lumThresh = 255 - 26 * s;        // how dark a pixel may be and still count as background
@@ -177,8 +170,6 @@
       if (rgba[i + 3] !== 0) { rgba[i + 3] = 0; removed++; }
       push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
     }
-    // Soften the cut edge: pixels next to removed background that are still
-    // near-white get partial alpha so no white halo remains at large sizes.
     const alpha = new Uint8Array(w * h);
     for (let p = 0; p < w * h; p++) alpha[p] = rgba[p * 4 + 3];
     for (let y = 0; y < h; y++) {
@@ -200,9 +191,7 @@
     return { removed };
   }
 
-
-
-  /* ---------- alpha bounding box ---------- */
+  
   function alphaBBox(rgba, w, h, thresh) {
     const t = thresh == null ? 8 : thresh;
     let minX = w, minY = h, maxX = -1, maxY = -1;
@@ -220,7 +209,7 @@
     return { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 };
   }
 
-  /* ---------- Windows folder name sanitising ---------- */
+  
   function sanitizeFolderName(name) {
     let n = String(name || '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim();
     n = n.replace(/[. ]+$/, '');

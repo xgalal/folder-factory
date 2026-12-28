@@ -13,13 +13,11 @@ function toast(msg) {
   t._h = setTimeout(() => t.classList.remove('show'), 3200);
 }
 
-/* ---------- image processing ---------- */
 function makeCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   return c;
 }
-// Stepwise halving keeps small sizes sharp instead of one big jump.
 function resizeCanvas(src, size) {
   let cur = src;
   while (cur.width > size * 2) {
@@ -37,8 +35,6 @@ function resizeCanvas(src, size) {
   ctx.drawImage(cur, 0, 0, size, size);
   return out;
 }
-
-
 
 function processItem(item) {
   const bmp = item.bitmap;
@@ -127,7 +123,6 @@ async function downloadAll() {
   toast('نزلوا ' + items.length + ' مجلدات في RAR واحد ✅');
 }
 
-/* ---------- rendering ---------- */
 function renderItem(item) {
   const el = document.querySelector('[data-item="' + item.id + '"]');
   if (!el) return;
@@ -201,7 +196,6 @@ async function addFiles(fileList) {
   if (files.length) toast('اتضافت ' + files.length + (files.length === 1 ? ' صورة' : ' صور') + '، سمّي ونزّل على طول');
 }
 
-/* ---------- wiring ---------- */
 const drop = $('drop');
 drop.addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
