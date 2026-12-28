@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مصنع المجلدات — أيقونة مجلد ويندوز من أي صورة</title>
+<meta name="description" content="حوّل أي صورة لأيقونة مجلد ويندوز جاهزة في ملف RAR، الأيقونة ثابتة مهما نقلت المجلد أو غيّرت اسمه.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📁</text></svg>">
+<meta property="og:title" content="مصنع المجلدات — أيقونة مجلد ويندوز من أي صورة">
+<meta property="og:description" content="حوّل أي صورة لأيقونة مجلد ويندوز جاهزة في ملف RAR، ثابتة مهما نقلت المجلد أو غيّرت اسمه.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0f17; --bg2:#101827; --card:#141e30; --card2:#182540;
+    --text:#eef3fb; --muted:#93a5c4; --line:#24334f;
+    --accent:#ffb020; --accent2:#ff7a18; --ok:#2fd67a; --danger:#ff5d5d;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:'Cairo',system-ui,sans-serif; color:var(--text);
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(255,176,32,.14), transparent 60%),
+      radial-gradient(800px 500px at 10% 0%, rgba(64,120,255,.16), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 18px 70px}
+  header{text-align:center;padding:26px 0 8px}
+  .logo{font-size:54px;line-height:1;filter:drop-shadow(0 10px 24px rgba(255,176,32,.35))}
+  h1{margin:10px 0 6px;font-size:clamp(34px,6vw,54px);font-weight:900;letter-spacing:-.5px}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:clamp(15px,2.4vw,19px);margin:0 auto;max-width:640px;line-height:1.9}
+  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .badge{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);
+    padding:5px 14px;border-radius:999px;font-size:13px;font-weight:700}
+  .badge b{color:var(--accent)}
+
+  .drop{
+    margin-top:30px;border:2px dashed #35507e;border-radius:24px;padding:44px 20px;text-align:center;
+    background:rgba(20,30,48,.55);cursor:pointer;transition:.2s;
+  }
+  .drop:hover,.drop.over{border-color:var(--accent);background:rgba(255,176,32,.06);transform:translateY(-2px)}
+  .drop .big{font-size:26px;font-weight:800}
+  .drop .small{color:var(--muted);margin-top:6px;line-height:1.9}
+  .drop .icon{font-size:46px}
+
+  .toolbar{display:none;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:22px}
+  .toolbar.show{display:flex}
+  .settings{display:flex;gap:18px;flex-wrap:wrap;align-items:center;background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+  .switch{display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:700;font-size:14px;user-select:none}
+  .switch input{display:none}
+  .track{width:46px;height:26px;border-radius:999px;background:#2a3a59;position:relative;transition:.2s;flex:none}
+  .track::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#c9d6ee;transition:.2s}
+  .switch input:checked + .track{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .switch input:checked + .track::after{transform:translateX(-20px);background:#fff}
+  .range{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px}
+  input[type=range]{accent-color:var(--accent);width:110px}
+
+  .btn{border:0;cursor:pointer;font-family:inherit;font-weight:800;border-radius:14px;
+    padding:13px 24px;font-size:16px;transition:.15s}
+  .btn:active{transform:scale(.97)}
+  .btn-main{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#231300;
+    box-shadow:0 10px 26px rgba(255,150,20,.35)}
+  .btn-main:hover{filter:brightness(1.07)}
+  .btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+  .btn-small{padding:9px 16px;font-size:14px;border-radius:11px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:22px}
+  .item{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+    border-radius:var(--radius);padding:18px;animation:pop .35s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .preview{
+    height:190px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    background:
+      conic-gradient(#1b2947 25%,#16223c 0 50%,#1b2947 0 75%,#16223c 0);
+    background-size:22px 22px;border:1px solid var(--line);
+  }
+  .preview img{width:118px;height:118px;object-fit:contain;filter:drop-shadow(0 12px 20px rgba(0,0,0,.5))}
+  .preview .fname{font-weight:800;font-size:15px;text-shadow:0 2px 8px #000;max-width:90%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sizes{display:flex;align-items:flex-end;gap:12px;justify-content:center;margin-top:14px;
+    background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px 6px}
+  .sizes figure{margin:0;text-align:center}
+  .sizes img{display:block;margin:0 auto}
+  .sizes figcaption{font-size:10px;color:var(--muted);margin-top:3px}
+  .item label{display:block;font-size:13px;color:var(--muted);font-weight:700;margin:14px 0 6px}
+  .item input[type=text]{width:100%;background:#0d1626;border:1px solid var(--line);color:var(--text);
+    border-radius:11px;padding:11px 13px;font-family:inherit;font-size:16px;font-weight:700;outline:none}
+  .item input[type=text]:focus{border-color:var(--accent)}
+  .item .row{display:flex;gap:9px;margin-top:14px}
+  .item .row .btn-main{flex:1}
+  .meta{color:var(--muted);font-size:12px;margin-top:10px;text-align:center}
+
+  .how{margin-top:52px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .step .n{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-weight:900;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#231300;margin-bottom:10px}
+  .step h3{margin:0 0 6px;font-size:17px}
+  .step p{margin:0;color:var(--muted);line-height:1.9;font-size:14px}
+  .note{margin-top:18px;background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);
+    border-radius:14px;padding:14px 18px;line-height:2;font-size:14px}
+  .sites{margin-top:18px;text-align:center;color:var(--muted);line-height:2.1;font-size:14px}
+  .sites a{color:var(--accent);font-weight:800;text-decoration:none}
+  .sites a:hover{text-decoration:underline}
+  footer{text-align:center;color:var(--muted);margin-top:46px;font-size:13px;line-height:2}
+  footer b{color:var(--text)}
+  .toast{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:fit-content;max-width:92vw;
+    background:#0e2a1a;border:1px solid var(--ok);color:#d8ffe9;padding:12px 22px;border-radius:14px;
+    font-weight:800;opacity:0;pointer-events:none;transition:.3s;z-index:50;text-align:center}
+  .toast.show{opacity:1;transform:translateY(-6px)}
+
+  /* ===== Splash intro (same as Alwani) ===== */
+  .splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+    background:radial-gradient(800px 500px at 50% 30%,#16263f,var(--bg));transition:opacity .5s ease,visibility .5s}
+  .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .splash-logo{width:140px;height:140px;border-radius:30px;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:splashPop .7s cubic-bezier(.34,1.56,.64,1) both;object-fit:cover}
+  .splash-emoji{font-size:110px;line-height:1;animation:splashPop .7s cubic-bezier(.34,1.56,.64,1) both;filter:drop-shadow(0 18px 34px rgba(255,176,32,.4))}
+  .splash-word{font-size:3.2rem;font-weight:900;line-height:1.15;animation:splashFadeUp .6s ease .2s both}
+  .splash-by{display:flex;flex-direction:column;align-items:center;gap:4px;animation:splashFadeUp .6s ease .12s both}
+  .splash-label{font-size:.9rem;font-weight:700}
+  .splash-name{font-size:1.7rem;font-weight:900;line-height:1.4;color:var(--accent)}
+  .splash-bar{width:140px;height:5px;border-radius:99px;background:rgba(255,176,32,.25);overflow:hidden;animation:splashFadeUp .6s ease .25s both}
+  .splash-bar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));animation:splashLoad 1.7s ease .2s forwards}
+  @keyframes splashPop{from{opacity:0;transform:scale(.55) translateY(18px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  @keyframes splashFadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes splashLoad{from{width:0}to{width:100%}}
+
+  /* ===== Welcome subscribe popup (same as Alwani) ===== */
+  .welcome-overlay{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,8,16,.78);backdrop-filter:blur(4px)}
+  .welcome-overlay.show{display:flex}
+  .welcome-card{position:relative;width:min(430px,92vw);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 24px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:welcomePop .35s cubic-bezier(.34,1.56,.64,1) both}
+  @keyframes welcomePop{from{opacity:0;transform:scale(.9) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  .welcome-logo{width:72px;height:72px;border-radius:18px;box-shadow:0 14px 34px rgba(0,0,0,.45);object-fit:cover}
+  .welcome-emoji{font-size:60px;line-height:1}
+  .welcome-card h2{font-size:1.45rem;margin:14px 0 8px;font-weight:900}
+  .welcome-card p{color:var(--muted);font-weight:600;line-height:1.9;margin:0 0 18px;font-size:.95rem}
+  .welcome-social{display:flex;flex-direction:column;gap:10px;align-items:center;margin-bottom:14px}
+  .welcome-social .social-btn{flex:none;width:100%;max-width:320px;justify-content:center}
+  .welcome-start{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:900;font-size:1rem;color:#231300;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;padding:13px 26px;box-shadow:0 8px 20px rgba(0,0,0,.25);transition:transform .15s,filter .15s}
+  .welcome-start:hover{transform:scale(1.04);filter:brightness(1.06)}
+  .welcome-skip{display:block;margin:12px auto 0;background:none;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:.88rem;color:var(--muted);text-decoration:underline}
+  .welcome-close{position:absolute;top:12px;inset-inline-end:12px;appearance:none;border:0;background:var(--card2);color:var(--text);font:inherit;font-weight:900;width:34px;height:34px;border-radius:10px;cursor:pointer;line-height:1}
+
+  /* ===== Follow buttons + credit (same as Alwani) ===== */
+  .credit{margin-top:26px;text-align:center}
+  .credit .by{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.85rem}
+  .credit .by-label{color:var(--muted);font-weight:700}
+  .credit .by-name{font-size:1.15rem;font-weight:900;color:var(--accent)}
+  .credit-copy{margin-top:6px;font-size:.75rem;color:var(--muted)}
+  .social-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+  .social-row .follow-label{font-size:1rem;font-weight:800;color:var(--muted)}
+  .social-btn{height:46px;padding:0 20px;border-radius:23px;display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:800;font-size:.98rem;color:#fff;transition:transform .15s;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .social-btn:hover{transform:scale(1.06)}
+  .social-btn svg{width:21px;height:21px;fill:#fff;flex:none}
+  .social-btn.fb{background:#1877F2}
+  .social-btn.yt{background:#FF0000}
+  @media (max-width:560px){
+    .social-row{gap:10px}
+    .social-row .follow-label{flex-basis:100%;text-align:center}
+    .social-btn{flex:1 1 0;max-width:200px;justify-content:center;height:44px;font-size:.92rem;padding:0 14px}
+  }
+  .wa-float{position:fixed;left:18px;bottom:18px;z-index:60;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.35);text-decoration:none}
+  .wa-float:hover{filter:brightness(1.05)}
+  .wa-float svg{width:30px;height:30px;fill:#fff;flex:none}
+  .wa-float .tip{position:absolute;left:66px;top:50%;transform:translateY(-50%);background:#171b26;color:#fff;padding:8px 13px;border-radius:10px;font-weight:800;font-size:.92rem;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+  .wa-float:hover .tip{opacity:1}
+  @media (max-width:560px){.wa-float{left:12px;bottom:12px;width:50px;height:50px}}
+</style>
+</head>
+<body>
+
+<div class="splash" id="splash" aria-hidden="true">
+  <img class="splash-logo" src="assets/logo.png" alt="مصنع المجلدات" onerror="this.outerHTML='<div class=&quot;splash-emoji&quot;>📁</div>'">
+  <div class="splash-word">مصنع المجلدات</div>
+  <div class="splash-by">
+    <span class="splash-label">برمجة وتصميم</span>
+    <span class="splash-name">جلال مسعد</span>
+  </div>
+  <div class="splash-bar"><span></span></div>
+</div>
+<div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="welcome-card">
+    <button class="welcome-close" id="welcomeClose" type="button" aria-label="إغلاق">✕</button>
+    <img class="welcome-logo" src="assets/logo.png" alt="مصنع المجلدات" onerror="this.outerHTML='<div class=&quot;welcome-emoji&quot;>📁</div>'">
+    <h2 id="welcomeTitle">أهلاً بيك في مصنع المجلدات</h2>
+    <p>قبل ما تبدأ، اشترك في قناة ELGENIUS على يوتيوب — عشان يوصلك كل جديد: أدوات جديدة وفيديوهات عن التقنية والألعاب.</p>
+    <div class="welcome-social">
+      <a class="social-btn yt" href="https://www.youtube.com/@elgeniusy?sub_confirmation=1" target="_blank" rel="noopener" aria-label="ELGENIUS على يوتيوب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><span>اشترك في القناة</span></a>
+      <a class="social-btn fb" href="https://www.facebook.com/elgeniusf" target="_blank" rel="noopener" aria-label="ELGENIUS على فيسبوك"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg><span>تابعنا على فيسبوك</span></a>
+    </div>
+    <button class="welcome-start" id="welcomeStart" type="button">أنا مشترك — يلا نبدأ</button>
+    <button class="welcome-skip" id="welcomeSkip" type="button">تخطي</button>
+  </div>
+</div>
+<div class="wrap">
+  <header>
+    <img class="splash-logo" style="width:104px;height:104px" src="assets/logo.png" alt="مصنع المجلدات" onerror="this.outerHTML='<div class=&quot;logo&quot;>📁</div>'">
+    <h1>مصنع <span class="grad">المجلدات</span></h1>
+    <p class="sub">حوّل أي صورة لأيقونة مجلد ويندوز جاهزة في ملف RAR. فك الضغط يطلع لك المجلد بالأيقونة، ومهما نقلته أو غيّرت اسمه تفضل الأيقونة ثابتة معاه.</p>
+    <div class="badges">
+      <span class="badge">أيقونة بكل مقاسات الويندوز <b>16 ← 256</b></span>
+      <span class="badge">شيل الحدود البيضا <b>تلقائيًا</b></span>
+      <span class="badge">كذا مجلد <b>دفعة واحدة</b></span>
+      <span class="badge">شغل كامل في متصفحك، <b>صورك ما بتطلعش بره</b></span>
+    </div>
+  </header>
+
+  <div class="drop" id="drop">
+    <div class="icon">🖼️</div>
+    <div class="big">اسحب الصور وسيبها هنا</div>
+    <div class="small">أو اضغط للاختيار من جهازك، أو الصق صورة بـ Ctrl+V<br>
+    PNG شفافة كبيرة (512 أو أكتر) بتدي أنضف نتيجة</div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+  </div>
+
+  <div class="toolbar" id="toolbar">
+    <div class="settings">
+      <label class="switch">
+        <input type="checkbox" id="removeWhite" checked>
+        <span class="track"></span> شيل الحدود البيضا والخلفية
+      </label>
+      <label class="range">هامش حوالين الأيقونة
+        <input type="range" id="padding" min="0" max="12" value="3">
+        <span id="paddingVal">3%</span>
+      </label>
+    </div>
+    <div style="display:flex;gap:9px">
+      <button class="btn btn-ghost" id="clearAll">مسح الكل</button>
+      <button class="btn btn-main" id="downloadAll">تنزيل الكل في RAR واحد ⬇</button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <section class="how">
+    <div class="step"><div class="n">1</div><h3>حط الصورة</h3>
+      <p>أي صورة تنفع: لوجو، أيقونة لعبة، صورة برنامج، أي شكل. مش لازم تكون على هيئة مجلد.</p></div>
+    <div class="step"><div class="n">2</div><h3>سمّي المجلد</h3>
+      <p>الاسم بيتاخد من اسم الصورة تلقائيًا، وغيّره براحتك. عاين شكل الأيقونة بكل المقاسات قبل ما تنزّل.</p></div>
+    <div class="step"><div class="n">3</div><h3>نزّل وفك الضغط</h3>
+      <p>هينزل ملف RAR، فك ضغطه في أي مكان هيطلع المجلد جاهز بأيقونته، ثابتة معاه مهما اتنقل أو اتغير اسمه.</p></div>
+  </section>
+
+  <div class="note">💡 لو الأيقونة ما ظهرتش على طول بعد فك الضغط، اعمل Refresh أو اقفل وافتح المجلد اللي هو فيه، لأن الويندوز بيخزّن الأيقونات مؤقتًا. وملفات الأيقونة اللي جوه المجلد مخفية أصلًا، فمش هتشوف غير ملفاتك.</div>
+
+  <p class="sites">محتاج أيقونات جاهزة؟ جرّب
+    <a href="https://www.flaticon.com/free-icons/folder" target="_blank" rel="noopener">Flaticon</a> ·
+    <a href="https://www.iconarchive.com/category/folder-icons.html" target="_blank" rel="noopener">IconArchive</a> ·
+    <a href="https://icons8.com/icons" target="_blank" rel="noopener">Icons8</a>
+    ونزّل أكبر PNG شفافة تلاقيها.
+  </p>
+
+  <footer>كل الشغل بيتم في متصفحك ومفيش صورة بتترفع على أي سيرفر.</footer>
+  <div class="credit">
+    <div class="by"><span class="by-label">برمجة وتصميم</span><span class="by-name">م/ جلال مسعد</span></div>
+    <div class="credit-copy">© 2026 م/ جلال مسعد — جميع الحقوق محفوظة</div>
+    <div class="social-row"><span class="follow-label">تابعنا على</span><a class="social-btn fb" href="https://www.facebook.com/elgeniusf" target="_blank" rel="noopener" aria-label="ELGENIUS على فيسبوك"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg><span>Facebook</span></a><a class="social-btn yt" href="https://www.youtube.com/@elgeniusy" target="_blank" rel="noopener" aria-label="ELGENIUS على يوتيوب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><span>YouTube</span></a></div>
+  </div>
+
+</div>
+<a class="wa-float" href="https://wa.me/201026829385" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="tip">تواصل عبر واتساب</span></a>
+<div class="toast" id="toast"></div>
+
+
+<script>
+(function () {
+  var splash = document.getElementById('splash');
+  setTimeout(function () { splash.classList.add('hide'); }, 2400);
+  setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 3100);
+  var welcomeOverlay = document.getElementById('welcomeOverlay');
+  var WELCOME_KEY = 'folder-factory-welcome-seen';
+  function welcomeSeen() { try { return localStorage.getItem(WELCOME_KEY) === '1'; } catch (e) { return false; } }
+  function closeWelcome() {
+    if (!welcomeOverlay) return;
+    welcomeOverlay.classList.remove('show');
+    try { localStorage.setItem(WELCOME_KEY, '1'); } catch (e) {}
+    setTimeout(function () { if (welcomeOverlay && welcomeOverlay.parentNode) welcomeOverlay.parentNode.removeChild(welcomeOverlay); }, 350);
+  }
+  if (welcomeOverlay) {
+    document.getElementById('welcomeClose').addEventListener('click', closeWelcome);
+    document.getElementById('welcomeStart').addEventListener('click', closeWelcome);
+    document.getElementById('welcomeSkip').addEventListener('click', closeWelcome);
+    welcomeOverlay.addEventListener('click', function (e) { if (e.target === welcomeOverlay) closeWelcome(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && welcomeOverlay.classList.contains('show')) closeWelcome(); });
+    if (welcomeSeen()) {
+      welcomeOverlay.parentNode.removeChild(welcomeOverlay);
+      welcomeOverlay = null;
+    } else {
+      setTimeout(function () { if (welcomeOverlay) welcomeOverlay.classList.add('show'); }, 2700);
+    }
+  }
+})();
+</script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
