@@ -200,6 +200,34 @@
     return { removed };
   }
 
+
+  /* ---------- remove ALL near-white (including enclosed holes inside letters
+     like ع / غ counters that edge flood-fill cannot reach) ----------
+     Soft alpha near the threshold so edges do not get a hard white fringe. */
+  function removeAllWhite(rgba, w, h, strength) {
+    const s = strength == null ? 1 : strength;
+    const lumThresh = 255 - 30 * s;
+    const satThresh = 36 * s;
+    let removed = 0;
+    for (let p = 0; p < w * h; p++) {
+      const i = p * 4;
+      const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2], a = rgba[i + 3];
+      if (a === 0) continue;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      if (mx - mn > satThresh) continue;
+      if (mn >= lumThresh) {
+        // fully background-white
+        if (a !== 0) removed++;
+        rgba[i + 3] = 0;
+      } else if (mn > lumThresh - 45) {
+        // transition band: fade alpha proportionally (anti-halo)
+        const t = (lumThresh - mn) / 45;
+        rgba[i + 3] = Math.round(a * Math.min(1, Math.max(0, t)));
+      }
+    }
+    return { removed };
+  }
+
   /* ---------- alpha bounding box ---------- */
   function alphaBBox(rgba, w, h, thresh) {
     const t = thresh == null ? 8 : thresh;
@@ -226,7 +254,7 @@
     return n || 'مجلد جديد';
   }
 
-  const api = { crc32, buildRar, buildIco, desktopIni, removeWhiteBorder, alphaBBox, sanitizeFolderName };
+  const api = { crc32, buildRar, buildIco, desktopIni, removeWhiteBorder, removeAllWhite, alphaBBox, sanitizeFolderName };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FolderFactory = api;
 })(typeof window !== 'undefined' ? window : globalThis);

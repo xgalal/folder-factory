@@ -4,6 +4,7 @@ const ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256];
 const $ = id => document.getElementById(id);
 const items = [];   // {id, fileName, name, bitmap, canvas(processed), url, meta}
 let nextId = 1;
+const opts = { shape: 'none', bgMode: 'edge', bgFill: 'transparent', offX: 0, offY: 0 };
 
 function toast(msg) {
   const t = $('toast');
@@ -38,21 +39,44 @@ function resizeCanvas(src, size) {
   return out;
 }
 
+function shapePath(ctx, side, inset) {
+  const c = side / 2, r = side / 2 - inset;
+  ctx.beginPath();
+  if (opts.shape === 'circle') {
+    ctx.arc(c, c, r, 0, Math.PI * 2);
+  } else if (opts.shape === 'rounded') {
+    const rad = side * 0.22;
+    ctx.roundRect(inset, inset, side - inset * 2, side - inset * 2, rad);
+  } else if (opts.shape === 'hex') {
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI / 3 * i - Math.PI / 2;
+      const x = c + r * Math.cos(a), y = c + r * Math.sin(a);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  } else {
+    ctx.rect(inset, inset, side - inset * 2, side - inset * 2);
+  }
+}
+
 function processItem(item) {
-  const removeWhite = $('removeWhite').checked;
   const padPct = Number($('padding').value) / 100;
+  const strength = Number($('sensitivity').value) / 100;
+  const zoom = Number($('zoom').value) / 100;
   const bmp = item.bitmap;
   const scale = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
   const w = Math.max(1, Math.round(bmp.width * scale));
   const h = Math.max(1, Math.round(bmp.height * scale));
-  let work = makeCanvas(w, h);
-  let ctx = work.getContext('2d', { willReadFrequently: true });
+  const work = makeCanvas(w, h);
+  const ctx = work.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(bmp, 0, 0, w, h);
 
   let removed = 0;
-  if (removeWhite) {
+  if (opts.bgMode !== 'none') {
     const img = ctx.getImageData(0, 0, w, h);
-    removed = FF.removeWhiteBorder(img.data, w, h, 1).removed;
+    removed = opts.bgMode === 'all'
+      ? FF.removeAllWhite(img.data, w, h, strength).removed
+      : FF.removeWhiteBorder(img.data, w, h, strength).removed;
     ctx.putImageData(img, 0, 0);
   }
 
@@ -63,9 +87,59 @@ function processItem(item) {
   const sctx = square.getContext('2d');
   sctx.imageSmoothingEnabled = true;
   sctx.imageSmoothingQuality = 'high';
+
+  const borderW = $('borderOn').checked && opts.shape !== 'none'
+    ? Math.round(side * Number($('borderWidth').value) / 100) : 0;
+
+  // background fill behind the icon
+  if (opts.bgFill !== 'transparent') {
+    if ($('shadowOn').checked) {
+      sctx.shadowColor = 'rgba(0,0,0,.45)';
+      sctx.shadowBlur = side * 0.04;
+      sctx.shadowOffsetY = side * 0.02;
+    }
+    shapePath(sctx, side, borderW);
+    if (opts.bgFill === 'gradient') {
+      const g = sctx.createLinearGradient(0, 0, side, side);
+      g.addColorStop(0, $('bgColor1').value);
+      g.addColorStop(1, $('bgColor2').value);
+      sctx.fillStyle = g;
+    } else {
+      sctx.fillStyle = $('bgColor1').value;
+    }
+    sctx.fill();
+    sctx.shadowColor = 'transparent';
+    sctx.shadowBlur = 0;
+    sctx.shadowOffsetY = 0;
+  }
+
+  // the icon itself, zoomed and offset
+  const dw = bbox.width * zoom, dh = bbox.height * zoom;
+  if ($('shadowOn').checked && opts.bgFill === 'transparent') {
+    sctx.shadowColor = 'rgba(0,0,0,.45)';
+    sctx.shadowBlur = side * 0.035;
+    sctx.shadowOffsetY = side * 0.018;
+  }
   sctx.drawImage(work, bbox.x, bbox.y, bbox.width, bbox.height,
-    Math.round((side - bbox.width) / 2), Math.round((side - bbox.height) / 2),
-    bbox.width, bbox.height);
+    (side - dw) / 2 + opts.offX * side, (side - dh) / 2 + opts.offY * side, dw, dh);
+  sctx.shadowColor = 'transparent';
+  sctx.shadowBlur = 0;
+  sctx.shadowOffsetY = 0;
+
+  // shape mask
+  if (opts.shape !== 'none') {
+    sctx.globalCompositeOperation = 'destination-in';
+    shapePath(sctx, side, borderW);
+    sctx.fill();
+    sctx.globalCompositeOperation = 'source-over';
+  }
+  // border stroke
+  if (borderW > 0) {
+    shapePath(sctx, side, borderW / 2);
+    sctx.lineWidth = borderW;
+    sctx.strokeStyle = $('borderColor').value;
+    sctx.stroke();
+  }
 
   item.canvas = square;
   item.removedWhite = removed;
@@ -141,7 +215,7 @@ function renderItem(item) {
   const meta = [];
   meta.push('الصورة الأصلية ' + item.bitmap.width + '×' + item.bitmap.height);
   if (item.bitmap.width < 256 || item.bitmap.height < 256) meta.push('⚠️ صغيرة شوية، المقاسات الكبيرة ممكن تبقى مش حادة');
-  if ($('removeWhite').checked && item.removedWhite > 0) meta.push('اتشالت الحدود البيضا ✅');
+  if (opts.bgMode !== 'none' && item.removedWhite > 0) meta.push(opts.bgMode === 'all' ? 'اتشال كل الأبيض بما فيه الفراغات الداخلية ✅' : 'اتشالت الحدود البيضا ✅');
   el.querySelector('.meta').textContent = meta.join(' · ');
 }
 
@@ -173,11 +247,25 @@ function addCard(item) {
     el.remove();
     syncToolbar();
   });
+  const preview = el.querySelector('.preview');
+  let drag = null;
+  preview.addEventListener('pointerdown', e => {
+    drag = { x: e.clientX, y: e.clientY, offX: opts.offX, offY: opts.offY };
+    preview.setPointerCapture(e.pointerId);
+  });
+  preview.addEventListener('pointermove', e => {
+    if (!drag) return;
+    opts.offX = Math.max(-0.5, Math.min(0.5, drag.offX + (e.clientX - drag.x) / 118));
+    opts.offY = Math.max(-0.5, Math.min(0.5, drag.offY + (e.clientY - drag.y) / 118));
+    reprocessAll();
+  });
+  preview.addEventListener('pointerup', () => { drag = null; });
   $('grid').appendChild(el);
 }
 
 function syncToolbar() {
   $('toolbar').classList.toggle('show', items.length > 0);
+  $('itemsCount').textContent = items.length ? items.length + (items.length === 1 ? ' مجلد جاهز' : ' مجلدات جاهزة') : '';
 }
 
 async function addFiles(fileList) {
@@ -224,11 +312,30 @@ window.addEventListener('paste', e => {
 let reprocessTimer = null;
 function reprocessAll() {
   clearTimeout(reprocessTimer);
-  reprocessTimer = setTimeout(() => items.forEach(processItem), 180);
+  reprocessTimer = setTimeout(() => items.forEach(processItem), 120);
 }
-$('removeWhite').addEventListener('change', reprocessAll);
-$('padding').addEventListener('input', e => {
-  $('paddingVal').textContent = e.target.value + '%';
+function segWire(id, key) {
+  $(id).addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+    opts[key] = btn.dataset.shape || btn.dataset.mode || btn.dataset.fill;
+    reprocessAll();
+  });
+}
+segWire('shapeSeg', 'shape');
+segWire('bgModeSeg', 'bgMode');
+segWire('bgFillSeg', 'bgFill');
+[['sensitivity', 'sensitivityVal'], ['zoom', 'zoomVal'], ['padding', 'paddingVal'], ['borderWidth', 'borderWidthVal']]
+  .forEach(([id, valId]) => $(id).addEventListener('input', e => {
+    $(valId).textContent = e.target.value + '%';
+    reprocessAll();
+  }));
+['bgColor1', 'bgColor2', 'borderColor', 'borderOn', 'shadowOn']
+  .forEach(id => $(id).addEventListener('input', reprocessAll));
+$('resetPos').addEventListener('click', () => {
+  opts.offX = 0; opts.offY = 0;
+  $('zoom').value = 100; $('zoomVal').textContent = '100%';
   reprocessAll();
 });
 $('downloadAll').addEventListener('click', downloadAll);

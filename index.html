@@ -170,6 +170,23 @@
   .wa-float .tip{position:absolute;left:66px;top:50%;transform:translateY(-50%);background:#171b26;color:#fff;padding:8px 13px;border-radius:10px;font-weight:800;font-size:.92rem;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;box-shadow:0 10px 26px rgba(0,0,0,.35)}
   .wa-float:hover .tip{opacity:1}
   @media (max-width:560px){.wa-float{left:12px;bottom:12px;width:50px;height:50px}}
+
+  /* ===== Customization panel ===== */
+  .custom{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .custom h2{margin:0 0 4px;font-size:20px;font-weight:900}
+  .custom .hint{color:var(--muted);font-size:13px;margin:0 0 16px;line-height:1.9}
+  .custom-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .ctl label{display:block;font-size:13px;color:var(--muted);font-weight:800;margin-bottom:8px}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:64px;background:#0d1626;border:1px solid var(--line);color:var(--muted);
+    font-family:inherit;font-weight:800;font-size:13px;padding:9px 6px;border-radius:11px;cursor:pointer;transition:.15s}
+  .seg button.on{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#231300;border-color:transparent}
+  .ctl .range{justify-content:space-between}
+  .ctl input[type=range]{flex:1}
+  .color-row{display:flex;gap:10px;align-items:center}
+  .color-row input[type=color]{width:46px;height:38px;border:1px solid var(--line);border-radius:10px;background:#0d1626;padding:3px;cursor:pointer}
+  .preview{cursor:grab;touch-action:none}
+  .preview:active{cursor:grabbing}
 </style>
 </head>
 <body>
@@ -218,17 +235,64 @@
     <input type="file" id="file" accept="image/*" multiple hidden>
   </div>
 
-  <div class="toolbar" id="toolbar">
-    <div class="settings">
-      <label class="switch">
-        <input type="checkbox" id="removeWhite" checked>
-        <span class="track"></span> شيل الحدود البيضا والخلفية
-      </label>
-      <label class="range">هامش حوالين الأيقونة
-        <input type="range" id="padding" min="0" max="12" value="3">
-        <span id="paddingVal">3%</span>
-      </label>
+  
+  <div class="custom" id="customPanel">
+    <h2>🎨 تخصيص الأيقونة</h2>
+    <p class="hint">كل تعديل بيبان في المعاينة على طول وبيتطبق على كل الصور. واسحب الأيقونة في المعاينة عشان تحرك مكانها.</p>
+    <div class="custom-grid">
+      <div class="ctl"><label>شكل القص</label>
+        <div class="seg" id="shapeSeg">
+          <button data-shape="none" class="on">بدون قص</button>
+          <button data-shape="circle">دائري ⭕</button>
+          <button data-shape="rounded">مربع مدوّر</button>
+          <button data-shape="hex">سداسي</button>
+        </div>
+      </div>
+      <div class="ctl"><label>إزالة الخلفية البيضا</label>
+        <div class="seg" id="bgModeSeg">
+          <button data-mode="edge" class="on">من الحواف</button>
+          <button data-mode="all">كل الأبيض</button>
+          <button data-mode="none">بدون إزالة</button>
+        </div>
+      </div>
+      <div class="ctl"><label>حساسية إزالة الأبيض</label>
+        <div class="range"><input type="range" id="sensitivity" min="40" max="180" value="100"><span id="sensitivityVal">100%</span></div>
+      </div>
+      <div class="ctl"><label>تكبير الصورة جوه الأيقونة</label>
+        <div class="range"><input type="range" id="zoom" min="50" max="180" value="100"><span id="zoomVal">100%</span></div>
+      </div>
+      <div class="ctl"><label>هامش حوالين الأيقونة</label>
+        <div class="range"><input type="range" id="padding" min="0" max="12" value="3"><span id="paddingVal">3%</span></div>
+      </div>
+      <div class="ctl"><label>خلفية ورا الأيقونة</label>
+        <div class="seg" id="bgFillSeg">
+          <button data-fill="transparent" class="on">شفافة</button>
+          <button data-fill="color">لون</button>
+          <button data-fill="gradient">تدرّج</button>
+        </div>
+        <div class="color-row" style="margin-top:9px">
+          <input type="color" id="bgColor1" value="#ffb020">
+          <input type="color" id="bgColor2" value="#ff7a18">
+        </div>
+      </div>
+      <div class="ctl"><label>إطار حوالين الشكل</label>
+        <div class="color-row">
+          <label class="switch"><input type="checkbox" id="borderOn"><span class="track"></span> تشغيل</label>
+          <input type="color" id="borderColor" value="#ffffff">
+        </div>
+        <div class="range" style="margin-top:9px"><input type="range" id="borderWidth" min="1" max="10" value="3"><span id="borderWidthVal">3%</span></div>
+      </div>
+      <div class="ctl"><label>لمسات أخيرة</label>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+          <label class="switch"><input type="checkbox" id="shadowOn"><span class="track"></span> ظل</label>
+          <button class="btn btn-ghost btn-small" id="resetPos" type="button">رجّع المكان والتكبير</button>
+        </div>
+      </div>
     </div>
+  </div>
+
+  <div class="toolbar" id="toolbar">
+    <div style="font-weight:800;color:var(--muted)" id="itemsCount"></div>
     <div style="display:flex;gap:9px">
       <button class="btn btn-ghost" id="clearAll">مسح الكل</button>
       <button class="btn btn-main" id="downloadAll">تنزيل الكل في RAR واحد ⬇</button>
