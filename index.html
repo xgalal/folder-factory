@@ -103,8 +103,6 @@
     background:linear-gradient(135deg,var(--accent),var(--accent2));color:#231300;margin-bottom:10px}
   .step h3{margin:0 0 6px;font-size:17px}
   .step p{margin:0;color:var(--muted);line-height:1.9;font-size:14px}
-  .note{margin-top:18px;background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);
-    border-radius:14px;padding:14px 18px;line-height:2;font-size:14px}
   .sites{margin-top:18px;text-align:center;color:var(--muted);line-height:2.1;font-size:14px}
   .sites a{color:var(--accent);font-weight:800;text-decoration:none}
   .sites a:hover{text-decoration:underline}
@@ -127,6 +125,13 @@
   .splash-name{font-size:1.7rem;font-weight:900;line-height:1.4;color:var(--accent)}
   .splash-bar{width:140px;height:5px;border-radius:99px;background:rgba(255,176,32,.25);overflow:hidden;animation:splashFadeUp .6s ease .25s both}
   .splash-bar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));animation:splashLoad 1.7s ease .2s forwards}
+  .splash-feats{position:relative;height:34px;width:min(92vw,560px)}
+  .splash-feats span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:1.05rem;font-weight:800;color:var(--muted);opacity:0;animation:featCycle .65s ease both}
+  .splash-feats span::before{content:'';width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));flex:none}
+  .splash-feats span:nth-child(1){animation-delay:.35s}
+  .splash-feats span:nth-child(2){animation-delay:1s}
+  .splash-feats span:nth-child(3){animation-delay:1.65s}
+  @keyframes featCycle{0%{opacity:0;transform:translateY(14px) scale(.94)}22%{opacity:1;transform:translateY(0) scale(1)}78%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-14px) scale(.94)}}
   @keyframes splashPop{from{opacity:0;transform:scale(.55) translateY(18px)}to{opacity:1;transform:scale(1) translateY(0)}}
   @keyframes splashFadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
   @keyframes splashLoad{from{width:0}to{width:100%}}
@@ -197,8 +202,7 @@
     .sizes{gap:9px}
     .how{grid-template-columns:1fr;margin-top:34px;gap:12px}
     .step{padding:16px}
-    .note{font-size:13px;line-height:1.9;padding:12px 14px}
-    .sites{font-size:13px}
+      .sites{font-size:13px}
     .splash{gap:14px;padding:20px}
     .splash-logo{width:112px;height:112px;border-radius:24px}
     .splash-emoji{font-size:88px}
@@ -221,6 +225,11 @@
   <div class="splash-by">
     <span class="splash-label">برمجة وتصميم</span>
     <span class="splash-name">جلال مسعد</span>
+  </div>
+  <div class="splash-feats">
+    <span>أيقونة بكل مقاسات الويندوز 16 ← 256</span>
+    <span>كذا مجلد دفعة واحدة</span>
+    <span>شغل كامل في متصفحك، صورك ما بتطلعش بره</span>
   </div>
   <div class="splash-bar"><span></span></div>
 </div>
@@ -246,7 +255,6 @@
     <p class="sub">حوّل أي صورة لأيقونة مجلد ويندوز جاهزة في ملف RAR. فك الضغط يطلع لك المجلد بالأيقونة، ومهما نقلته أو غيّرت اسمه تفضل الأيقونة ثابتة معاه.</p>
     <div class="badges">
       <span class="badge">أيقونة بكل مقاسات الويندوز <b>16 ← 256</b></span>
-      <span class="badge">شيل الحدود البيضا <b>تلقائيًا</b></span>
       <span class="badge">كذا مجلد <b>دفعة واحدة</b></span>
       <span class="badge">شغل كامل في متصفحك، <b>صورك ما بتطلعش بره</b></span>
     </div>
@@ -281,7 +289,6 @@
       <p>هينزل ملف RAR، فك ضغطه في أي مكان هيطلع المجلد جاهز بأيقونته، ثابتة معاه مهما اتنقل أو اتغير اسمه.</p></div>
   </section>
 
-  <div class="note">💡 لو الأيقونة ما ظهرتش على طول بعد فك الضغط، اعمل Refresh أو اقفل وافتح المجلد اللي هو فيه، لأن الويندوز بيخزّن الأيقونات مؤقتًا. وملفات الأيقونة اللي جوه المجلد مخفية أصلًا، فمش هتشوف غير ملفاتك.</div>
 
   <p class="sites">محتاج أيقونات جاهزة؟ جرّب
     <a href="https://www.flaticon.com/free-icons/folder" target="_blank" rel="noopener">Flaticon</a> ·
@@ -330,7 +337,7 @@
   }
 })();
 </script>
-<script src="core.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="core.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
