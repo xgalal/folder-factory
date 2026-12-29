@@ -219,3 +219,24 @@ $('clearAll').addEventListener('click', () => {
   $('grid').innerHTML = '';
   syncToolbar();
 });
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+  $('installBtn').hidden = false;
+});
+$('installBtn').addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  $('installBtn').hidden = true;
+});
+window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; toast('اتثبّت التطبيق ✅ هتلاقيه على جهازك باللوجو بتاعه'); });
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone) {
+  const b = $('installBtn');
+  b.hidden = false;
+  b.addEventListener('click', () => toast('من زرار المشاركة اختار «إضافة إلى الشاشة الرئيسية»'));
+}
