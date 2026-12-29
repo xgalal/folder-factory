@@ -228,11 +228,10 @@ window.addEventListener('beforeinstallprompt', e => {
   $('installBtn').hidden = false;
 });
 $('installBtn').addEventListener('click', async () => {
-  if (!installPrompt) return;
+  if (!installPrompt) { toast('من قائمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»'); return; }
   installPrompt.prompt();
   await installPrompt.userChoice;
   installPrompt = null;
-  $('installBtn').hidden = true;
 });
 window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; toast('اتثبّت التطبيق ✅ هتلاقيه على جهازك باللوجو بتاعه'); });
 if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone) {
