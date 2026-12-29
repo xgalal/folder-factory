@@ -129,7 +129,7 @@
   .splash-bar{width:140px;height:5px;border-radius:99px;background:rgba(255,176,32,.25);overflow:hidden;animation:splashFadeUp .6s ease .25s both}
   .splash-bar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));animation:splashLoad 1.7s ease .2s forwards}
   .splash-feats{position:relative;height:34px;width:min(92vw,560px)}
-  .splash-feats span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:1.05rem;font-weight:800;color:var(--accent);opacity:0;animation:featCycle .9s ease both}
+  .splash-feats span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(.82rem,4.2vw,1.05rem);font-weight:800;color:var(--accent);white-space:nowrap;opacity:0;animation:featCycle .9s ease both}
   .splash-feats span:nth-child(1){animation-delay:.3s}
   .splash-feats span:nth-child(2){animation-delay:1.2s}
   .splash-feats span:nth-child(3){animation-delay:2.1s}
@@ -333,7 +333,7 @@
   }
 })();
 </script>
-<script src="core.js?v=17"></script>
-<script src="app.js?v=17"></script>
+<script src="core.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
