@@ -220,6 +220,7 @@ $('clearAll').addEventListener('click', () => {
   syncToolbar();
 });
 
+if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) $('installBtn').hidden = true;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 let installPrompt = null;
 window.addEventListener('beforeinstallprompt', e => {
