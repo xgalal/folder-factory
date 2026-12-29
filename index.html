@@ -10,9 +10,9 @@
 <meta property="og:title" content="مصنع المجلدات — أيقونة مجلد ويندوز من أي صورة">
 <meta property="og:description" content="حوّل أي صورة لأيقونة مجلد ويندوز جاهزة في ملف RAR، ثابتة مهما نقلت المجلد أو غيّرت اسمه.">
 <meta property="og:type" content="website">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
+  @font-face{font-family:'Baloo';src:url('assets/fonts/baloo.ttf') format('truetype');font-display:swap}
+  @font-face{font-family:'NotoKufi';src:url('assets/fonts/notokufi.ttf') format('truetype');font-display:swap}
   :root{
     --bg:#0b0f17; --bg2:#101827; --card:#141e30; --card2:#182540;
     --text:#eef3fb; --muted:#93a5c4; --line:#24334f;
@@ -22,7 +22,7 @@
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
-    margin:0; font-family:'Cairo',system-ui,sans-serif; color:var(--text);
+    margin:0; font-family:'NotoKufi',system-ui,sans-serif; color:var(--text);
     background:
       radial-gradient(900px 500px at 85% -10%, rgba(255,176,32,.14), transparent 60%),
       radial-gradient(800px 500px at 10% 0%, rgba(64,120,255,.16), transparent 60%),
@@ -210,6 +210,7 @@
     .credit .by-name{font-size:1.05rem}
     footer{font-size:12px}
   }
+  h1,h2,h3,.splash-word,.drop .big{font-family:'Baloo','NotoKufi',sans-serif}
 </style>
 </head>
 <body>
@@ -329,7 +330,7 @@
   }
 })();
 </script>
-<script src="core.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="core.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
