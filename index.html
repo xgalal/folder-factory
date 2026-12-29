@@ -35,10 +35,6 @@
   h1{margin:10px 0 6px;font-size:clamp(34px,6vw,54px);font-weight:900;letter-spacing:-.5px}
   h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
   .sub{color:var(--muted);font-size:clamp(15px,2.4vw,19px);margin:0 auto;max-width:640px;line-height:1.9}
-  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-  .badge{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);
-    padding:5px 14px;border-radius:999px;font-size:13px;font-weight:700}
-  .badge b{color:var(--accent)}
 
   .drop{
     margin-top:30px;border:2px dashed #35507e;border-radius:24px;padding:44px 20px;text-align:center;
@@ -126,11 +122,11 @@
   .splash-bar{width:140px;height:5px;border-radius:99px;background:rgba(255,176,32,.25);overflow:hidden;animation:splashFadeUp .6s ease .25s both}
   .splash-bar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));animation:splashLoad 1.7s ease .2s forwards}
   .splash-feats{position:relative;height:34px;width:min(92vw,560px)}
-  .splash-feats span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:1.05rem;font-weight:800;color:var(--muted);opacity:0;animation:featCycle .65s ease both}
+  .splash-feats span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:1.05rem;font-weight:800;color:var(--muted);opacity:0;animation:featCycle .9s ease both}
   .splash-feats span::before{content:'';width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));flex:none}
-  .splash-feats span:nth-child(1){animation-delay:.35s}
-  .splash-feats span:nth-child(2){animation-delay:1s}
-  .splash-feats span:nth-child(3){animation-delay:1.65s}
+  .splash-feats span:nth-child(1){animation-delay:.3s}
+  .splash-feats span:nth-child(2){animation-delay:1.2s}
+  .splash-feats span:nth-child(3){animation-delay:2.1s}
   @keyframes featCycle{0%{opacity:0;transform:translateY(14px) scale(.94)}22%{opacity:1;transform:translateY(0) scale(1)}78%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-14px) scale(.94)}}
   @keyframes splashPop{from{opacity:0;transform:scale(.55) translateY(18px)}to{opacity:1;transform:scale(1) translateY(0)}}
   @keyframes splashFadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
@@ -186,9 +182,7 @@
     header{padding:14px 0 4px}
     h1{font-size:34px}
     .sub{font-size:15px;line-height:1.8}
-    .badges{gap:6px}
-    .badge{font-size:11.5px;padding:4px 10px}
-    .drop{padding:30px 14px;border-radius:18px;margin-top:20px}
+        .drop{padding:30px 14px;border-radius:18px;margin-top:20px}
     .drop .big{font-size:21px}
     .drop .small{font-size:13.5px}
     .drop .icon{font-size:38px}
@@ -253,11 +247,6 @@
     <img class="splash-logo" style="width:104px;height:104px" src="assets/logo.png" alt="مصنع المجلدات" onerror="this.outerHTML='<div class=&quot;logo&quot;>📁</div>'">
     <h1>مصنع <span class="grad">المجلدات</span></h1>
     <p class="sub">حوّل أي صورة لأيقونة مجلد ويندوز جاهزة في ملف RAR. فك الضغط يطلع لك المجلد بالأيقونة، ومهما نقلته أو غيّرت اسمه تفضل الأيقونة ثابتة معاه.</p>
-    <div class="badges">
-      <span class="badge">أيقونة بكل مقاسات الويندوز <b>16 ← 256</b></span>
-      <span class="badge">كذا مجلد <b>دفعة واحدة</b></span>
-      <span class="badge">شغل كامل في متصفحك، <b>صورك ما بتطلعش بره</b></span>
-    </div>
   </header>
 
   <div class="drop" id="drop">
@@ -311,8 +300,8 @@
 <script>
 (function () {
   var splash = document.getElementById('splash');
-  setTimeout(function () { splash.classList.add('hide'); }, 2400);
-  setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 3100);
+  setTimeout(function () { splash.classList.add('hide'); }, 3100);
+  setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 3800);
   var welcomeOverlay = document.getElementById('welcomeOverlay');
   var WELCOME_KEY = 'folder-factory-welcome-seen';
   function welcomeSeen() { try { return localStorage.getItem(WELCOME_KEY) === '1'; } catch (e) { return false; } }
@@ -332,12 +321,12 @@
       welcomeOverlay.parentNode.removeChild(welcomeOverlay);
       welcomeOverlay = null;
     } else {
-      setTimeout(function () { if (welcomeOverlay) welcomeOverlay.classList.add('show'); }, 2700);
+      setTimeout(function () { if (welcomeOverlay) welcomeOverlay.classList.add('show'); }, 3400);
     }
   }
 })();
 </script>
-<script src="core.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="core.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
